@@ -1,0 +1,2866 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="أشرطة الأغاني" />
+  <meta name="theme-color" content="#0d0f14" />
+  <meta name="format-detection" content="telephone=no" />
+  <title>أشرطة الأغاني</title>
+  <style>
+    :root {
+      --bg: #0d0f14;
+      --bg-elevated: #151923;
+      --bg-card: #1a1f2c;
+      --bg-card-hover: #212737;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text: #f4f5f8;
+      --text-muted: #9aa3b5;
+      --text-dim: #667085;
+      --accent: #f4b740;
+      --accent-soft: rgba(244, 183, 64, 0.14);
+      --accent-ink: #171206;
+      --danger: #ef6461;
+      --danger-soft: rgba(239, 100, 97, 0.14);
+      --success: #45c49b;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-left: env(safe-area-inset-left, 0px);
+      --safe-right: env(safe-area-inset-right, 0px);
+      --shadow-lg: 0 20px 50px rgba(0, 0, 0, 0.55);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Arabic", "Geeza Pro", "Segoe UI", Tahoma, Arial, sans-serif;
+      line-height: 1.5;
+      min-height: 100dvh;
+      overscroll-behavior-y: contain;
+    }
+
+    body {
+      background-image:
+        radial-gradient(circle at 85% 0%, rgba(244, 183, 64, 0.08), transparent 40%),
+        radial-gradient(circle at 10% 100%, rgba(69, 196, 155, 0.05), transparent 40%);
+      background-attachment: fixed;
+    }
+
+    button, input, textarea {
+      font: inherit;
+      color: inherit;
+    }
+
+    button {
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* App Shell */
+    .app {
+      max-width: 680px;
+      margin: 0 auto;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .view {
+      display: flex;
+      flex-direction: column;
+      min-height: 100dvh;
+      animation: viewFade 0.2s ease;
+    }
+
+    @keyframes viewFade {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      padding: calc(12px + var(--safe-top)) calc(16px + var(--safe-right)) 12px calc(16px + var(--safe-left));
+      background: rgba(13, 15, 20, 0.85);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #f4b740, #e59326);
+      color: var(--accent-ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 6px 18px rgba(244, 183, 64, 0.28);
+    }
+
+    .topbar-title-wrap {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .topbar-title {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .topbar-sub {
+      margin: 0;
+      font-size: 12px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .icon-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .icon-btn:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--border-strong);
+    }
+
+    .icon-btn.danger {
+      color: var(--danger);
+    }
+
+    .icon-btn.active {
+      background: var(--accent-soft);
+      border-color: rgba(244, 183, 64, 0.45);
+      color: var(--accent);
+    }
+
+    .pill-btn {
+      height: 42px;
+      padding: 0 14px;
+      border-radius: 12px;
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-weight: 700;
+      font-size: 15px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      flex-shrink: 0;
+      box-shadow: 0 6px 18px rgba(244, 183, 64, 0.25);
+    }
+
+    .pill-btn:disabled {
+      opacity: 0.35;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    .pill-btn:disabled:active {
+      transform: none;
+    }
+
+    /* Main Content Area */
+    .content {
+      flex: 1;
+      padding: 16px calc(16px + var(--safe-right)) calc(110px + var(--safe-bottom)) calc(16px + var(--safe-left));
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* Search */
+    .search-box {
+      position: relative;
+      margin-bottom: 4px;
+    }
+
+    .search-box svg {
+      position: absolute;
+      right: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-dim);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 46px;
+      padding: 0 42px 0 14px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      font-size: 16px;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .search-input:focus {
+      border-color: rgba(244, 183, 64, 0.55);
+    }
+
+    /* Song Card */
+    .song-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .song-card:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--border-strong);
+    }
+
+    .song-card-main {
+      flex: 1;
+      min-width: 0;
+      text-align: right;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 4px 2px;
+    }
+
+    .song-card-main:active {
+      transform: none;
+      opacity: 0.8;
+    }
+
+    .song-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .song-meta {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .badge.amber {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .song-play-btn {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid rgba(244, 183, 64, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .song-play-btn:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+    }
+
+    .song-card-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .song-export-btn {
+      width: 44px;
+      height: 48px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .song-export-btn:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+
+    .export-song-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 36dvh;
+      overflow-y: auto;
+    }
+
+    .export-song-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+    }
+
+    .export-song-row-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .export-song-row-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .export-song-row-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .export-song-row-btn {
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 10px;
+      background: var(--accent-soft);
+      border: 1px solid rgba(244, 183, 64, 0.35);
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    /* Strip Card */
+    .strip-hint {
+      font-size: 13px;
+      color: var(--text-muted);
+      padding: 0 4px 2px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .strip-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      position: relative;
+    }
+
+    .strip-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 12px;
+      display: flex;
+      gap: 10px;
+      align-items: stretch;
+      transition: transform 0.12s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+      position: relative;
+    }
+
+    .strip-card.dragging {
+      opacity: 0.92;
+      border-color: var(--accent);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.55);
+      z-index: 30;
+    }
+
+    .strip-rail {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      width: 34px;
+      flex-shrink: 0;
+    }
+
+    .strip-num {
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 800;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .drag-handle {
+      flex: 1;
+      width: 34px;
+      min-height: 32px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-dim);
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .drag-handle:active {
+      cursor: grabbing;
+      color: var(--accent);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .strip-body {
+      flex: 1;
+      min-width: 0;
+      text-align: right;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 2px 0;
+    }
+
+    .strip-body:active {
+      transform: none;
+      opacity: 0.85;
+    }
+
+    .strip-label {
+      display: inline-flex;
+      align-self: flex-start;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: rgba(69, 196, 155, 0.14);
+      color: var(--success);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .strip-text {
+      font-size: 17px;
+      line-height: 1.65;
+      color: var(--text);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .strip-actions {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .mini-btn {
+      width: 36px;
+      height: 34px;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .mini-btn:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--text);
+    }
+
+    .mini-btn:disabled {
+      opacity: 0.22;
+      cursor: not-allowed;
+    }
+
+    .mini-btn:disabled:active {
+      transform: none;
+    }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 48px 20px;
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-lg);
+      background: rgba(255, 255, 255, 0.02);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .empty-icon {
+      width: 58px;
+      height: 58px;
+      border-radius: 18px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .empty-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .empty-desc {
+      margin: 0;
+      max-width: 300px;
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    /* Bottom Floating Action Bar */
+    .bottom-dock {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 25;
+      pointer-events: none;
+      display: flex;
+      justify-content: center;
+      padding: 12px calc(16px + var(--safe-right)) calc(14px + var(--safe-bottom)) calc(16px + var(--safe-left));
+      background: linear-gradient(to top, rgba(13, 15, 20, 0.96) 55%, rgba(13, 15, 20, 0));
+    }
+
+    .bottom-dock-inner {
+      width: 100%;
+      max-width: 648px;
+      display: flex;
+      gap: 10px;
+      pointer-events: auto;
+    }
+
+    .primary-btn {
+      flex: 1;
+      height: 54px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #f6be4e, #e59624);
+      color: var(--accent-ink);
+      font-size: 17px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 10px 28px rgba(244, 183, 64, 0.3);
+    }
+
+    .primary-btn:disabled {
+      opacity: 0.4;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    .secondary-btn {
+      height: 54px;
+      padding: 0 18px;
+      border-radius: 16px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      font-size: 16px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .danger-btn {
+      height: 50px;
+      padding: 0 18px;
+      border-radius: 14px;
+      background: var(--danger-soft);
+      border: 1px solid rgba(239, 100, 97, 0.35);
+      color: var(--danger);
+      font-size: 15px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    /* ==============================
+       PERFORMANCE / SINGING VIEW
+       ============================== */
+    .play-view {
+      height: 100dvh;
+      max-height: 100dvh;
+      overflow: hidden;
+      padding-top: var(--safe-top);
+      padding-bottom: var(--safe-bottom);
+      padding-left: var(--safe-left);
+      padding-right: var(--safe-right);
+    }
+
+    .play-topbar {
+      padding: 12px 16px 8px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .play-title-wrap {
+      flex: 1;
+      min-width: 0;
+      text-align: center;
+    }
+
+    .play-song-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .play-counter {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-top: 1px;
+    }
+
+    .play-progress-track {
+      height: 4px;
+      margin: 4px 16px 0;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .play-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #f4b740, #45c49b);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .play-tools {
+      padding: 10px 16px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .tool-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tool-chip {
+      height: 36px;
+      padding: 0 11px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .tool-chip.active {
+      background: var(--accent-soft);
+      border-color: rgba(244, 183, 64, 0.35);
+      color: var(--accent);
+    }
+
+    .play-stage {
+      flex: 1;
+      min-height: 0;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: stretch;
+      gap: 18px;
+      overflow-y: auto;
+      position: relative;
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: pan-y;
+    }
+
+    .current-card {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.02));
+      border: 1px solid rgba(244, 183, 64, 0.22);
+      border-radius: 26px;
+      padding: 28px 20px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.35);
+      transition: transform 0.12s ease;
+    }
+
+    .current-card.pulse {
+      animation: stripSlideIn 0.22s ease;
+    }
+
+    @keyframes stripSlideIn {
+      from { opacity: 0; transform: translateY(12px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .current-label {
+      padding: 4px 14px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .current-lyrics {
+      margin: 0;
+      font-size: 32px;
+      font-weight: 800;
+      line-height: 1.72;
+      color: #ffffff;
+      white-space: pre-wrap;
+      word-break: break-word;
+      width: 100%;
+    }
+
+    .next-preview {
+      padding: 14px 18px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px dashed rgba(255, 255, 255, 0.12);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: opacity 0.2s ease;
+    }
+
+    .next-preview-tag {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-dim);
+    }
+
+    .next-preview-text {
+      font-size: 16px;
+      line-height: 1.6;
+      color: var(--text-muted);
+      white-space: pre-wrap;
+      word-break: break-word;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .play-tap-tip {
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-dim);
+      padding-bottom: 2px;
+      flex-shrink: 0;
+    }
+
+    .play-controls {
+      padding: 10px 16px 16px;
+      display: flex;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .play-next-btn {
+      flex: 1;
+      height: 68px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, #f6be4e, #e59624);
+      color: var(--accent-ink);
+      font-size: 21px;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 12px 30px rgba(244, 183, 64, 0.32);
+    }
+
+    .play-next-btn.restart {
+      background: linear-gradient(135deg, #45c49b, #2fa37f);
+      color: #062118;
+      box-shadow: 0 12px 30px rgba(69, 196, 155, 0.28);
+    }
+
+    .play-prev-btn {
+      width: 96px;
+      height: 68px;
+      border-radius: 20px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      font-size: 16px;
+      font-weight: 700;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+
+    .play-prev-btn:disabled {
+      opacity: 0.28;
+      cursor: not-allowed;
+    }
+
+    .play-prev-btn:disabled:active {
+      transform: none;
+    }
+
+    /* Modals / Bottom Sheets */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(0, 0, 0, 0.68);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 0;
+      animation: fadeIn 0.16s ease;
+    }
+
+    @media (min-width: 600px) {
+      .modal-backdrop {
+        align-items: center;
+        padding: 20px;
+      }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 560px;
+      max-height: 92dvh;
+      overflow-y: auto;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: 26px 26px 0 0;
+      padding: 18px 18px calc(18px + var(--safe-bottom));
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      animation: sheetUp 0.2s cubic-bezier(0.2, 0.9, 0.3, 1);
+    }
+
+    @media (min-width: 600px) {
+      .modal-sheet {
+        border-radius: 24px;
+        padding-bottom: 18px;
+      }
+    }
+
+    @keyframes sheetUp {
+      from { transform: translateY(36px); opacity: 0.7; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 800;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .field-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .field label {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .field-meta {
+      font-size: 12px;
+      color: var(--text-dim);
+    }
+
+    .input, .textarea {
+      width: 100%;
+      padding: 13px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 16px;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .input:focus, .textarea:focus {
+      border-color: var(--accent);
+    }
+
+    .textarea {
+      min-height: 138px;
+      resize: vertical;
+      line-height: 1.75;
+    }
+
+    .label-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chip {
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .chip:hover {
+      background: var(--accent-soft);
+      border-color: rgba(244, 183, 64, 0.35);
+      color: var(--accent);
+    }
+
+    .modal-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    .modal-actions-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .modal-actions-row > * {
+      flex: 1;
+    }
+
+    .backup-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .backup-card p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    .export-preview {
+      margin: 0;
+      max-height: 44dvh;
+      overflow: auto;
+      padding: 14px;
+      border-radius: 14px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+      line-height: 1.75;
+      white-space: pre-wrap;
+      word-break: break-word;
+      direction: rtl;
+      text-align: right;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: calc(14px + var(--safe-top));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 90;
+      padding: 10px 18px;
+      border-radius: 999px;
+      background: #232a3b;
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 700;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+      white-space: nowrap;
+      pointer-events: none;
+      animation: toastIn 0.2s ease;
+    }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translate(-50%, -10px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+
+    <!-- ===================== VIEW 1: SONGS HOME ===================== -->
+    <section id="view-home" class="view">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 18V5l12-2v13"></path>
+              <circle cx="6" cy="18" r="3"></circle>
+              <circle cx="18" cy="16" r="3"></circle>
+            </svg>
+          </div>
+          <div class="topbar-title-wrap">
+            <h1 class="topbar-title">أشرطة الأغاني</h1>
+            <p class="topbar-sub">حفظ محلي على جهازك بدون إنترنت</p>
+          </div>
+        </div>
+        <button id="btn-open-backup" class="icon-btn" type="button" title="نسخ احتياطي واسترجاع" aria-label="نسخ احتياطي واسترجاع">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="17 8 12 3 7 8"></polyline>
+            <line x1="12" y1="3" x2="12" y2="15"></line>
+          </svg>
+        </button>
+      </header>
+
+      <main class="content">
+        <div id="search-wrap" class="search-box hidden">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input id="search-input" class="search-input" type="search" placeholder="ابحث عن أغنية..." />
+        </div>
+
+        <div id="songs-list" style="display:flex; flex-direction:column; gap:10px;"></div>
+
+        <div id="home-empty" class="empty-state hidden">
+          <div class="empty-icon">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 18V5l12-2v13"></path>
+              <circle cx="6" cy="18" r="3"></circle>
+              <circle cx="18" cy="16" r="3"></circle>
+            </svg>
+          </div>
+          <h2 class="empty-title">ما عندك أغاني للحين</h2>
+          <p class="empty-desc">أضف أول أغنية، وبعدها قسّم كلماتها إلى أشرطة (بيتين أو ثلاثة بكل شريط) علشان تغني بدون ما تنسى.</p>
+          <button id="btn-seed-example" class="secondary-btn" type="button" style="height:44px; font-size:14px;">
+            إضافة مثال تجريبي
+          </button>
+        </div>
+      </main>
+
+      <div class="bottom-dock">
+        <div class="bottom-dock-inner">
+          <button id="btn-add-song" class="primary-btn" type="button">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+            إضافة أغنية
+          </button>
+          <button id="btn-import-song-dock" class="secondary-btn" type="button" style="height:54px; padding:0 16px;" aria-label="استيراد أغنية" title="استيراد أغنية من ملف">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            استيراد
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== VIEW 2: SONG EDITOR ===================== -->
+    <section id="view-song" class="view hidden">
+      <header class="topbar">
+        <button id="btn-back-home" class="icon-btn" type="button" aria-label="العودة للأغاني">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="9 18 15 12 9 6"></polyline>
+          </svg>
+        </button>
+
+        <button id="btn-edit-song" class="topbar-title-wrap" type="button" style="text-align:right; padding:4px 2px;">
+          <h1 id="song-view-title" class="topbar-title">اسم الأغنية</h1>
+          <p id="song-view-sub" class="topbar-sub">اضغط لتعديل الاسم</p>
+        </button>
+
+        <button id="btn-start-song" class="pill-btn" type="button">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+            <polygon points="5 3 19 12 5 21 5 3"></polygon>
+          </svg>
+          ابدأ
+        </button>
+      </header>
+
+      <main class="content">
+        <div id="strip-hint" class="strip-hint hidden">
+          <span id="strip-count-label">0 أشرطة</span>
+          <span>اسحب ⋮⋮ أو استخدم الأسهم للترتيب</span>
+        </div>
+
+        <div id="strips-list" class="strip-list"></div>
+
+        <div id="song-empty" class="empty-state hidden">
+          <div class="empty-icon">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="8" y1="6" x2="21" y2="6"></line>
+              <line x1="8" y1="12" x2="21" y2="12"></line>
+              <line x1="8" y1="18" x2="21" y2="18"></line>
+              <line x1="3" y1="6" x2="3.01" y2="6"></line>
+              <line x1="3" y1="12" x2="3.01" y2="12"></line>
+              <line x1="3" y1="18" x2="3.01" y2="18"></line>
+            </svg>
+          </div>
+          <h2 class="empty-title">أضف أول شريط للأغنية</h2>
+          <p class="empty-desc">كل شريط يضم بيتين أو ثلاثة أو أربعة زي ما تحب. لما تكبس «ابدأ» راح يظهر لك الشريط الأول وبعدين تضغط «التالي».</p>
+        </div>
+      </main>
+
+      <div class="bottom-dock">
+        <div class="bottom-dock-inner">
+          <button id="btn-add-strip" class="primary-btn" type="button">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+            إضافة شريط
+          </button>
+          <button id="btn-export-song-dock" class="secondary-btn" type="button" style="height:54px; padding:0 14px; font-size:15px;" aria-label="تصدير الأغنية" title="تصدير الأغنية كملف نصي">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path>
+              <polyline points="16 6 12 2 8 6"></polyline>
+              <line x1="12" y1="2" x2="12" y2="15"></line>
+            </svg>
+            تصدير
+          </button>
+          <button id="btn-delete-song-dock" class="icon-btn danger" type="button" style="width:54px; height:54px; border-radius:16px;" aria-label="حذف الأغنية" title="حذف الأغنية">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="3 6 5 6 21 6"></polyline>
+              <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+              <path d="M10 11v6"></path>
+              <path d="M14 11v6"></path>
+              <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== VIEW 3: SINGING / PLAY MODE ===================== -->
+    <section id="view-play" class="view play-view hidden">
+      <div class="play-topbar">
+        <button id="btn-exit-play" class="icon-btn" type="button" aria-label="إنهاء">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+
+        <div class="play-title-wrap">
+          <div id="play-song-name" class="play-song-name">اسم الأغنية</div>
+          <div id="play-counter" class="play-counter">شريط 1 من 1</div>
+        </div>
+
+        <button id="btn-restart-play" class="icon-btn" type="button" title="إعادة من البداية" aria-label="إعادة من البداية">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="1 4 1 10 7 10"></polyline>
+            <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+          </svg>
+        </button>
+      </div>
+
+      <div class="play-progress-track">
+        <div id="play-progress-fill" class="play-progress-fill"></div>
+      </div>
+
+      <div class="play-tools">
+        <div class="tool-group">
+          <button id="btn-font-down" class="tool-chip" type="button" aria-label="تصغير الخط">A-</button>
+          <button id="btn-font-up" class="tool-chip" type="button" aria-label="تكبير الخط">A+</button>
+        </div>
+        <button id="btn-toggle-preview" class="tool-chip active" type="button">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+            <circle cx="12" cy="12" r="3"></circle>
+          </svg>
+          لمحة عن التالي
+        </button>
+      </div>
+
+      <div id="play-stage" class="play-stage">
+        <div id="current-card" class="current-card">
+          <span id="current-label" class="current-label hidden"></span>
+          <p id="current-lyrics" class="current-lyrics"></p>
+        </div>
+
+        <div id="next-preview" class="next-preview">
+          <span id="next-preview-tag" class="next-preview-tag">الشريط القادم</span>
+          <div id="next-preview-text" class="next-preview-text"></div>
+        </div>
+      </div>
+
+      <div id="play-tap-tip" class="play-tap-tip">اضغط على الشاشة أو زر «التالي» للانتقال</div>
+
+      <div class="play-controls">
+        <button id="btn-next-strip" class="play-next-btn" type="button">
+          <span id="next-btn-label">التالي</span>
+          <svg id="next-btn-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+        </button>
+        <button id="btn-prev-strip" class="play-prev-btn" type="button">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="9 18 15 12 9 6"></polyline>
+          </svg>
+          <span>السابق</span>
+        </button>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- ===================== MODAL: ADD / EDIT SONG ===================== -->
+  <div id="modal-song" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h2 id="modal-song-title" class="modal-title">إضافة أغنية جديدة</h2>
+        <button class="icon-btn" type="button" data-close-modal="modal-song" aria-label="إغلاق">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <form id="form-song" style="display:flex; flex-direction:column; gap:14px;">
+        <div class="field">
+          <label for="input-song-title">اسم الأغنية</label>
+          <input id="input-song-title" class="input" type="text" placeholder="مثال: يا مسافر وحدك" required maxlength="100" />
+        </div>
+
+        <div class="field">
+          <label for="input-song-artist">المغني أو ملاحظة (اختياري)</label>
+          <input id="input-song-artist" class="input" type="text" placeholder="مثال: محمد عبد الوهاب / طبقة هادئة" maxlength="100" />
+        </div>
+
+        <div class="modal-actions">
+          <button id="btn-save-song" class="primary-btn" type="submit" style="width:100%;">حفظ الأغنية</button>
+          <button type="button" class="secondary-btn" data-close-modal="modal-song" style="height:48px;">إلغاء</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================== MODAL: ADD / EDIT STRIP ===================== -->
+  <div id="modal-strip" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h2 id="modal-strip-title" class="modal-title">إضافة شريط جديد</h2>
+        <button class="icon-btn" type="button" data-close-modal="modal-strip" aria-label="إغلاق">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <form id="form-strip" style="display:flex; flex-direction:column; gap:14px;">
+        <div class="field">
+          <div class="field-label-row">
+            <label for="input-strip-text">كلمات الشريط (الأبيات)</label>
+            <span id="strip-line-counter" class="field-meta">0 سطور</span>
+          </div>
+          <textarea id="input-strip-text" class="textarea" placeholder="اكتب هنا بيتين أو ثلاثة أو أربعة...&#10;كل سطر في سطر جديد علشان تقرأها بسهولة" required></textarea>
+        </div>
+
+        <div class="field">
+          <label for="input-strip-label">اسم الشريط (اختياري)</label>
+          <input id="input-strip-label" class="input" type="text" placeholder="مثال: المقدمة / اللازمة / الكوبليه الأول" maxlength="40" />
+          <div class="label-chips">
+            <button class="chip" type="button" data-label-chip="المقدمة">المقدمة</button>
+            <button class="chip" type="button" data-label-chip="الكوبليه الأول">الكوبليه الأول</button>
+            <button class="chip" type="button" data-label-chip="اللازمة">اللازمة</button>
+            <button class="chip" type="button" data-label-chip="مقطع">مقطع</button>
+            <button class="chip" type="button" data-label-chip="الخاتمة">الخاتمة</button>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button id="btn-save-strip" class="primary-btn" type="submit" style="width:100%;">حفظ الشريط</button>
+          <button id="btn-save-strip-next" class="secondary-btn" type="button" style="height:48px;">حفظ وإضافة الشريط اللي بعده</button>
+          <div class="modal-actions-row">
+            <button id="btn-delete-strip" class="danger-btn hidden" type="button">حذف الشريط</button>
+            <button type="button" class="secondary-btn" data-close-modal="modal-strip" style="height:50px;">إلغاء</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================== MODAL: EXPORT SINGLE SONG ===================== -->
+  <div id="modal-export" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h2 id="modal-export-title" class="modal-title">تصدير الأغنية (ملف نصي)</h2>
+        <button class="icon-btn" type="button" data-close-modal="modal-export" aria-label="إغلاق">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <p style="margin:0; font-size:13px; color:var(--text-muted); line-height:1.6;">
+        الملف بصيغة نصية (<code dir="ltr">.txt</code>) تقدر تفتحه بأي برنامج قراءة (الملفات، الملاحظات، وورد، واتساب...). ولما ترجع تستورده في الموقع تظهر الأغنية بنفس الاسم والأشرطة والترتيب تماماً.
+      </p>
+
+      <pre id="export-preview" class="export-preview"></pre>
+
+      <div class="modal-actions">
+        <button id="btn-export-song-download" class="primary-btn" type="button" style="height:50px; font-size:16px;">تنزيل ملف الأغنية (.txt)</button>
+        <div class="modal-actions-row">
+          <button id="btn-export-song-share" class="secondary-btn hidden" type="button" style="height:48px; font-size:15px;">مشاركة / حفظ</button>
+          <button id="btn-export-song-copy" class="secondary-btn" type="button" style="height:48px; font-size:15px;">نسخ النص</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== MODAL: BACKUP / RESTORE ===================== -->
+  <div id="modal-backup" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h2 class="modal-title">تصدير واستيراد</h2>
+        <button class="icon-btn" type="button" data-close-modal="modal-backup" aria-label="إغلاق">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="backup-card">
+        <p style="font-weight:700; color:var(--text);">تصدير كل أغنية لحالها (<code dir="ltr">.txt</code>)</p>
+        <p>كل أغنية تطلع في ملف نصي خاص فيها تقدر تفتحه بأي برنامج قراءة، ولما ترجع تستورده يظهر بنفس التنسيق والترتيب تماماً.</p>
+        <div id="backup-songs-export-list" class="export-song-list"></div>
+      </div>
+
+      <div class="backup-card">
+        <p>استورد ملف أغنية (<code dir="ltr">.txt</code>) أو استرجع نسخة احتياطية كاملة (<code dir="ltr">.json</code>):</p>
+        <button id="btn-import-json" class="primary-btn" type="button" style="height:48px; font-size:15px;">استيراد ملف (.txt أو .json)</button>
+        <button id="btn-export-json" class="secondary-btn" type="button" style="height:48px; font-size:15px;">نسخة احتياطية لكل البيانات (JSON)</button>
+        <input id="input-import-file" type="file" accept=".txt,.json,text/plain,application/json" class="hidden" />
+      </div>
+
+      <div class="backup-card" style="padding:12px 14px;">
+        <p><strong style="color:var(--accent);">نصيحة للآيفون:</strong> افتح الصفحة في Safari ثم اضغط زر المشاركة ← «إضافة إلى الشاشة الرئيسية» علشان تفتح معاك كأنها تطبيق كامل!</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== MODAL: CONFIRM ===================== -->
+  <div id="modal-confirm" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-sheet" style="max-width:420px;">
+      <h2 id="confirm-title" class="modal-title">تأكيد الحذف</h2>
+      <p id="confirm-message" style="margin:0; font-size:15px; color:var(--text-muted); line-height:1.65;"></p>
+      <div class="modal-actions-row" style="margin-top:6px;">
+        <button id="btn-confirm-yes" class="danger-btn" type="button">نعم، احذف</button>
+        <button type="button" class="secondary-btn" data-close-modal="modal-confirm" style="height:50px;">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const STORAGE_KEY = 'song_strips_app_v1';
+
+      // Default example song (original non-copyrighted placeholder to demonstrate the flow)
+      function createSampleSong() {
+        const now = Date.now();
+        return {
+          id: uid('s'),
+          title: 'مثال تجريبي (يمكنك حذفه)',
+          artist: 'اضغط على تشغيل وجرب التنقل بين الأشرطة',
+          createdAt: now,
+          updatedAt: now,
+          strips: [
+            {
+              id: uid('st'),
+              label: 'المقدمة',
+              text: 'هنا تحط أول بيتين من الأغنية\nتقرأهم بهدوء وأنت مندمج مع اللحن'
+            },
+            {
+              id: uid('st'),
+              label: 'الكوبليه الأول',
+              text: 'وقبل لا المغني يبدأ المقطع الجديد\nاضغط «التالي» أو المس الشاشة'
+            },
+            {
+              id: uid('st'),
+              label: 'اللازمة',
+              text: 'تقدر تضيف بيتين أو ثلاثة أو أربعة\nكل شريط لحاله وبالترتيب اللي يعجبك'
+            },
+            {
+              id: uid('st'),
+              label: 'الخاتمة',
+              text: 'الحفظ يتم محلياً على جوالك فقط\nومتى ما خلصت، احذف هذا المثال وأضف أغانيك!'
+            }
+          ]
+        };
+      }
+
+      function uid(prefix) {
+        return prefix + '_' + Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-4);
+      }
+
+      // App State
+      let state = loadState();
+      let currentSongId = null;
+      let exportSongId = null;
+      let editingSongId = null;
+      let editingStripId = null;
+      let playIndex = 0;
+      let wakeLock = null;
+      let toastTimer = null;
+      let confirmCallback = null;
+      let searchQuery = '';
+
+      function defaultState() {
+        return {
+          settings: {
+            fontSize: 30,
+            showNextPreview: true
+          },
+          songs: [createSampleSong()]
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) {
+            const initial = defaultState();
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(initial));
+            return initial;
+          }
+          const parsed = JSON.parse(raw);
+          if (!parsed || !Array.isArray(parsed.songs)) {
+            return defaultState();
+          }
+          return {
+            settings: {
+              fontSize: clamp(Number(parsed.settings?.fontSize) || 30, 18, 52),
+              showNextPreview: parsed.settings?.showNextPreview !== false
+            },
+            songs: parsed.songs
+          };
+        } catch (err) {
+          return defaultState();
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          showToast('تعذّر الحفظ المحلي (قد تكون الذاكرة ممتلئة أو التصفح الخاص مفعل)');
+        }
+      }
+
+      function clamp(val, min, max) {
+        return Math.min(max, Math.max(min, val));
+      }
+
+      function getCurrentSong() {
+        return state.songs.find((s) => s.id === currentSongId) || null;
+      }
+
+      function formatStripsCount(n) {
+        if (n === 0) return 'لا توجد أشرطة';
+        if (n === 1) return 'شريط واحد';
+        if (n === 2) return 'شريطان';
+        if (n <= 10) return n + ' أشرطة';
+        return n + ' شريط';
+      }
+
+      function formatLinesCount(text) {
+        const lines = text.split('\n').map((l) => l.trim()).filter(Boolean).length;
+        if (lines === 0) return '0 سطور';
+        if (lines === 1) return 'سطر واحد';
+        if (lines === 2) return 'سطران';
+        if (lines <= 10) return lines + ' سطور';
+        return lines + ' سطر';
+      }
+
+      // DOM References
+      const viewHome = document.getElementById('view-home');
+      const viewSong = document.getElementById('view-song');
+      const viewPlay = document.getElementById('view-play');
+
+      const searchWrap = document.getElementById('search-wrap');
+      const searchInput = document.getElementById('search-input');
+      const songsList = document.getElementById('songs-list');
+      const homeEmpty = document.getElementById('home-empty');
+
+      const songViewTitle = document.getElementById('song-view-title');
+      const songViewSub = document.getElementById('song-view-sub');
+      const btnStartSong = document.getElementById('btn-start-song');
+      const stripHint = document.getElementById('strip-hint');
+      const stripCountLabel = document.getElementById('strip-count-label');
+      const stripsList = document.getElementById('strips-list');
+      const songEmpty = document.getElementById('song-empty');
+
+      const playSongName = document.getElementById('play-song-name');
+      const playCounter = document.getElementById('play-counter');
+      const playProgressFill = document.getElementById('play-progress-fill');
+      const btnTogglePreview = document.getElementById('btn-toggle-preview');
+      const playStage = document.getElementById('play-stage');
+      const currentCard = document.getElementById('current-card');
+      const currentLabel = document.getElementById('current-label');
+      const currentLyrics = document.getElementById('current-lyrics');
+      const nextPreview = document.getElementById('next-preview');
+      const nextPreviewTag = document.getElementById('next-preview-tag');
+      const nextPreviewText = document.getElementById('next-preview-text');
+      const btnNextStrip = document.getElementById('btn-next-strip');
+      const nextBtnLabel = document.getElementById('next-btn-label');
+      const nextBtnIcon = document.getElementById('next-btn-icon');
+      const btnPrevStrip = document.getElementById('btn-prev-strip');
+
+      const modalSong = document.getElementById('modal-song');
+      const modalSongTitle = document.getElementById('modal-song-title');
+      const formSong = document.getElementById('form-song');
+      const inputSongTitle = document.getElementById('input-song-title');
+      const inputSongArtist = document.getElementById('input-song-artist');
+
+      const modalStrip = document.getElementById('modal-strip');
+      const modalStripTitle = document.getElementById('modal-strip-title');
+      const formStrip = document.getElementById('form-strip');
+      const inputStripText = document.getElementById('input-strip-text');
+      const inputStripLabel = document.getElementById('input-strip-label');
+      const stripLineCounter = document.getElementById('strip-line-counter');
+      const btnSaveStripNext = document.getElementById('btn-save-strip-next');
+      const btnDeleteStrip = document.getElementById('btn-delete-strip');
+
+      const modalExport = document.getElementById('modal-export');
+      const modalExportTitle = document.getElementById('modal-export-title');
+      const exportPreview = document.getElementById('export-preview');
+      const btnExportSongShare = document.getElementById('btn-export-song-share');
+
+      const modalBackup = document.getElementById('modal-backup');
+      const backupSongsExportList = document.getElementById('backup-songs-export-list');
+      const inputImportFile = document.getElementById('input-import-file');
+
+      const modalConfirm = document.getElementById('modal-confirm');
+      const confirmTitle = document.getElementById('confirm-title');
+      const confirmMessage = document.getElementById('confirm-message');
+      const btnConfirmYes = document.getElementById('btn-confirm-yes');
+
+      const toastEl = document.getElementById('toast');
+
+      // Toast
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.add('hidden');
+        }, 2300);
+      }
+
+      // Navigation
+      function showView(name) {
+        viewHome.classList.toggle('hidden', name !== 'home');
+        viewSong.classList.toggle('hidden', name !== 'song');
+        viewPlay.classList.toggle('hidden', name !== 'play');
+
+        if (name === 'play') {
+          requestWakeLock();
+        } else {
+          releaseWakeLock();
+        }
+
+        if (name === 'home') {
+          renderHome();
+          window.scrollTo(0, 0);
+        } else if (name === 'song') {
+          renderSong();
+          window.scrollTo(0, 0);
+        } else if (name === 'play') {
+          renderPlay(false);
+        }
+      }
+
+      // Screen Wake Lock (keeps iPhone screen awake while singing)
+      async function requestWakeLock() {
+        try {
+          if ('wakeLock' in navigator && document.visibilityState === 'visible') {
+            wakeLock = await navigator.wakeLock.request('screen');
+            wakeLock.addEventListener('release', () => { wakeLock = null; });
+          }
+        } catch (err) {
+          // Silently ignore if unsupported
+        }
+      }
+
+      function releaseWakeLock() {
+        if (wakeLock) {
+          wakeLock.release().catch(() => {});
+          wakeLock = null;
+        }
+      }
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && !viewPlay.classList.contains('hidden')) {
+          requestWakeLock();
+        }
+      });
+
+      // Modals
+      function openModal(id) {
+        document.getElementById(id).classList.remove('hidden');
+      }
+
+      function closeModal(id) {
+        document.getElementById(id).classList.add('hidden');
+      }
+
+      document.querySelectorAll('[data-close-modal]').forEach((btn) => {
+        btn.addEventListener('click', () => closeModal(btn.dataset.closeModal));
+      });
+
+      document.querySelectorAll('.modal-backdrop').forEach((backdrop) => {
+        backdrop.addEventListener('click', (e) => {
+          if (e.target === backdrop) {
+            closeModal(backdrop.id);
+          }
+        });
+      });
+
+      function askConfirm(title, message, onYes) {
+        confirmTitle.textContent = title;
+        confirmMessage.textContent = message;
+        confirmCallback = onYes;
+        openModal('modal-confirm');
+      }
+
+      btnConfirmYes.addEventListener('click', () => {
+        closeModal('modal-confirm');
+        if (typeof confirmCallback === 'function') {
+          const fn = confirmCallback;
+          confirmCallback = null;
+          fn();
+        }
+      });
+
+      // ===================== RENDER HOME =====================
+      function renderHome() {
+        const total = state.songs.length;
+        searchWrap.classList.toggle('hidden', total < 4);
+
+        const q = searchQuery.trim().toLowerCase();
+        const filtered = q
+          ? state.songs.filter((s) =>
+              s.title.toLowerCase().includes(q) ||
+              (s.artist || '').toLowerCase().includes(q)
+            )
+          : state.songs;
+
+        songsList.innerHTML = '';
+        homeEmpty.classList.toggle('hidden', total > 0);
+
+        if (total > 0 && filtered.length === 0) {
+          const msg = document.createElement('div');
+          msg.style.cssText = 'text-align:center; padding:32px 16px; color:var(--text-muted); font-size:15px;';
+          msg.textContent = 'ما لقينا أغنية مطابقة للبحث';
+          songsList.appendChild(msg);
+          return;
+        }
+
+        filtered.forEach((song) => {
+          const card = document.createElement('div');
+          card.className = 'song-card';
+
+          const mainBtn = document.createElement('button');
+          mainBtn.type = 'button';
+          mainBtn.className = 'song-card-main';
+          mainBtn.addEventListener('click', () => {
+            currentSongId = song.id;
+            showView('song');
+          });
+
+          const titleEl = document.createElement('div');
+          titleEl.className = 'song-title';
+          titleEl.textContent = song.title;
+
+          const metaEl = document.createElement('div');
+          metaEl.className = 'song-meta';
+
+          const countBadge = document.createElement('span');
+          countBadge.className = song.strips.length > 0 ? 'badge amber' : 'badge';
+          countBadge.textContent = formatStripsCount(song.strips.length);
+          metaEl.appendChild(countBadge);
+
+          if (song.artist) {
+            const artistEl = document.createElement('span');
+            artistEl.textContent = song.artist;
+            metaEl.appendChild(artistEl);
+          }
+
+          mainBtn.appendChild(titleEl);
+          mainBtn.appendChild(metaEl);
+
+          const actionsWrap = document.createElement('div');
+          actionsWrap.className = 'song-card-actions';
+
+          const exportBtn = document.createElement('button');
+          exportBtn.type = 'button';
+          exportBtn.className = 'song-export-btn';
+          exportBtn.title = 'تصدير الأغنية';
+          exportBtn.setAttribute('aria-label', 'تصدير ' + song.title);
+          exportBtn.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path><polyline points="16 6 12 2 8 6"></polyline><line x1="12" y1="2" x2="12" y2="15"></line></svg>';
+          exportBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            openExportSongModal(song.id);
+          });
+
+          const playBtn = document.createElement('button');
+          playBtn.type = 'button';
+          playBtn.className = 'song-play-btn';
+          playBtn.title = 'ابدأ الغناء';
+          playBtn.setAttribute('aria-label', 'ابدأ ' + song.title);
+          playBtn.disabled = song.strips.length === 0;
+          playBtn.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 3 20 12 6 21 6 3"></polygon></svg>';
+          playBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            currentSongId = song.id;
+            playIndex = 0;
+            showView('play');
+          });
+
+          actionsWrap.appendChild(exportBtn);
+          actionsWrap.appendChild(playBtn);
+
+          card.appendChild(mainBtn);
+          card.appendChild(actionsWrap);
+          songsList.appendChild(card);
+        });
+      }
+
+      searchInput.addEventListener('input', () => {
+        searchQuery = searchInput.value;
+        renderHome();
+      });
+
+      document.getElementById('btn-seed-example').addEventListener('click', () => {
+        state.songs.unshift(createSampleSong());
+        saveState();
+        renderHome();
+        showToast('تمت إضافة مثال تجريبي');
+      });
+
+      // ===================== RENDER SONG EDITOR =====================
+      function renderSong() {
+        const song = getCurrentSong();
+        if (!song) {
+          showView('home');
+          return;
+        }
+
+        songViewTitle.textContent = song.title;
+        songViewSub.textContent = song.artist ? song.artist : 'اضغط لتعديل الاسم أو الملاحظة';
+        btnStartSong.disabled = song.strips.length === 0;
+
+        stripHint.classList.toggle('hidden', song.strips.length === 0);
+        stripCountLabel.textContent = formatStripsCount(song.strips.length);
+        songEmpty.classList.toggle('hidden', song.strips.length > 0);
+
+        stripsList.innerHTML = '';
+
+        song.strips.forEach((strip, idx) => {
+          const card = document.createElement('div');
+          card.className = 'strip-card';
+          card.dataset.stripId = strip.id;
+
+          // Rail: number + drag grip
+          const rail = document.createElement('div');
+          rail.className = 'strip-rail';
+
+          const num = document.createElement('div');
+          num.className = 'strip-num';
+          num.textContent = String(idx + 1);
+
+          const handle = document.createElement('div');
+          handle.className = 'drag-handle';
+          handle.title = 'اسحب لإعادة الترتيب';
+          handle.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.7"/><circle cx="15" cy="6" r="1.7"/><circle cx="9" cy="12" r="1.7"/><circle cx="15" cy="12" r="1.7"/><circle cx="9" cy="18" r="1.7"/><circle cx="15" cy="18" r="1.7"/></svg>';
+          attachDragHandle(handle, card, song);
+
+          rail.appendChild(num);
+          if (song.strips.length > 1) {
+            rail.appendChild(handle);
+          }
+
+          // Body: tap to edit
+          const body = document.createElement('button');
+          body.type = 'button';
+          body.className = 'strip-body';
+          body.addEventListener('click', () => openEditStripModal(strip));
+
+          if (strip.label) {
+            const labelEl = document.createElement('span');
+            labelEl.className = 'strip-label';
+            labelEl.textContent = strip.label;
+            body.appendChild(labelEl);
+          }
+
+          const textEl = document.createElement('div');
+          textEl.className = 'strip-text';
+          textEl.textContent = strip.text;
+          body.appendChild(textEl);
+
+          // Actions: Move Up / Down / Edit
+          const actions = document.createElement('div');
+          actions.className = 'strip-actions';
+
+          const upBtn = document.createElement('button');
+          upBtn.type = 'button';
+          upBtn.className = 'mini-btn';
+          upBtn.disabled = idx === 0;
+          upBtn.title = 'تقديم لأعلى';
+          upBtn.setAttribute('aria-label', 'تقديم لأعلى');
+          upBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"></polyline></svg>';
+          upBtn.addEventListener('click', () => moveStrip(idx, idx - 1));
+
+          const editBtn = document.createElement('button');
+          editBtn.type = 'button';
+          editBtn.className = 'mini-btn';
+          editBtn.title = 'تعديل الشريط';
+          editBtn.setAttribute('aria-label', 'تعديل الشريط');
+          editBtn.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>';
+          editBtn.addEventListener('click', () => openEditStripModal(strip));
+
+          const downBtn = document.createElement('button');
+          downBtn.type = 'button';
+          downBtn.className = 'mini-btn';
+          downBtn.disabled = idx === song.strips.length - 1;
+          downBtn.title = 'تأخير لأسفل';
+          downBtn.setAttribute('aria-label', 'تأخير لأسفل');
+          downBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>';
+          downBtn.addEventListener('click', () => moveStrip(idx, idx + 1));
+
+          actions.appendChild(upBtn);
+          actions.appendChild(editBtn);
+          actions.appendChild(downBtn);
+
+          card.appendChild(rail);
+          card.appendChild(body);
+          card.appendChild(actions);
+          stripsList.appendChild(card);
+        });
+      }
+
+      function moveStrip(fromIdx, toIdx) {
+        const song = getCurrentSong();
+        if (!song) return;
+        if (toIdx < 0 || toIdx >= song.strips.length || fromIdx === toIdx) return;
+        const [moved] = song.strips.splice(fromIdx, 1);
+        song.strips.splice(toIdx, 0, moved);
+        song.updatedAt = Date.now();
+        saveState();
+        renderSong();
+      }
+
+      // Touch & Mouse Drag Reordering via handle only (never fights page scrolling!)
+      function attachDragHandle(handle, card, song) {
+        handle.addEventListener('pointerdown', (e) => {
+          if (song.strips.length < 2) return;
+          e.preventDefault();
+          handle.setPointerCapture(e.pointerId);
+
+          const startY = e.clientY;
+          const startIdx = Array.from(stripsList.children).indexOf(card);
+          const cards = Array.from(stripsList.children);
+          const baseRects = cards.map((c) => c.getBoundingClientRect());
+          const dragHeight = baseRects[startIdx].height + 10;
+          const startMid = baseRects[startIdx].top + baseRects[startIdx].height / 2;
+          let moved = false;
+          let currentTargetIdx = startIdx;
+
+          card.classList.add('dragging');
+
+          const onMove = (ev) => {
+            const dy = ev.clientY - startY;
+            if (Math.abs(dy) > 4) moved = true;
+            card.style.transform = `translateY(${dy}px) scale(1.02)`;
+
+            const draggedMid = startMid + dy;
+            let targetIdx = startIdx;
+
+            if (dy < 0) {
+              for (let i = startIdx - 1; i >= 0; i--) {
+                const mid = baseRects[i].top + baseRects[i].height / 2;
+                if (draggedMid < mid) {
+                  targetIdx = i;
+                } else {
+                  break;
+                }
+              }
+            } else if (dy > 0) {
+              for (let i = startIdx + 1; i < baseRects.length; i++) {
+                const mid = baseRects[i].top + baseRects[i].height / 2;
+                if (draggedMid > mid) {
+                  targetIdx = i;
+                } else {
+                  break;
+                }
+              }
+            }
+
+            currentTargetIdx = targetIdx;
+
+            cards.forEach((c, i) => {
+              if (c === card) return;
+              if (targetIdx < startIdx && i >= targetIdx && i < startIdx) {
+                c.style.transform = `translateY(${dragHeight}px)`;
+              } else if (targetIdx > startIdx && i <= targetIdx && i > startIdx) {
+                c.style.transform = `translateY(-${dragHeight}px)`;
+              } else {
+                c.style.transform = '';
+              }
+            });
+          };
+
+          const cleanup = () => {
+            handle.removeEventListener('pointermove', onMove);
+            handle.removeEventListener('pointerup', onUp);
+            handle.removeEventListener('pointercancel', onUp);
+
+            cards.forEach((c) => {
+              c.style.transform = '';
+              c.classList.remove('dragging');
+            });
+
+            if (moved && currentTargetIdx !== startIdx) {
+              moveStrip(startIdx, currentTargetIdx);
+              showToast('تم تغيير ترتيب الأشرطة');
+            }
+          };
+
+          const onUp = () => cleanup();
+
+          handle.addEventListener('pointermove', onMove);
+          handle.addEventListener('pointerup', onUp);
+          handle.addEventListener('pointercancel', onUp);
+        });
+      }
+
+      // ===================== RENDER PLAY / SINGING VIEW =====================
+      function renderPlay(animate = true) {
+        const song = getCurrentSong();
+        if (!song || song.strips.length === 0) {
+          showView('song');
+          return;
+        }
+
+        playIndex = clamp(playIndex, 0, song.strips.length - 1);
+        const total = song.strips.length;
+        const strip = song.strips[playIndex];
+        const nextStrip = playIndex + 1 < total ? song.strips[playIndex + 1] : null;
+        const isLast = !nextStrip;
+
+        playSongName.textContent = song.title;
+        playCounter.textContent = `شريط ${playIndex + 1} من ${total}`;
+        playProgressFill.style.width = `${((playIndex + 1) / total) * 100}%`;
+
+        currentLyrics.style.fontSize = state.settings.fontSize + 'px';
+        currentLyrics.textContent = strip.text;
+
+        if (strip.label) {
+          currentLabel.textContent = strip.label;
+          currentLabel.classList.remove('hidden');
+        } else {
+          currentLabel.classList.add('hidden');
+        }
+
+        if (animate) {
+          currentCard.classList.remove('pulse');
+          void currentCard.offsetWidth;
+          currentCard.classList.add('pulse');
+        }
+
+        btnTogglePreview.classList.toggle('active', state.settings.showNextPreview);
+
+        if (state.settings.showNextPreview && nextStrip) {
+          nextPreview.classList.remove('hidden');
+          nextPreviewTag.textContent = nextStrip.label ? `التالي: ${nextStrip.label}` : 'لمحة عن الشريط التالي';
+          nextPreviewText.textContent = nextStrip.text;
+        } else if (state.settings.showNextPreview && isLast) {
+          nextPreview.classList.remove('hidden');
+          nextPreviewTag.textContent = 'النهاية';
+          nextPreviewText.textContent = 'هذا آخر شريط في الأغنية';
+        } else {
+          nextPreview.classList.add('hidden');
+        }
+
+        btnPrevStrip.disabled = playIndex === 0;
+
+        if (isLast) {
+          btnNextStrip.classList.add('restart');
+          nextBtnLabel.textContent = 'إعادة من البداية';
+          nextBtnIcon.innerHTML = '<polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>';
+        } else {
+          btnNextStrip.classList.remove('restart');
+          nextBtnLabel.textContent = 'التالي';
+          nextBtnIcon.innerHTML = '<polyline points="15 18 9 12 15 6"></polyline>';
+        }
+
+        // Scroll stage back to top in case a strip was very long
+        playStage.scrollTop = 0;
+      }
+
+      function goNextStrip() {
+        const song = getCurrentSong();
+        if (!song || song.strips.length === 0) return;
+        if (playIndex + 1 < song.strips.length) {
+          playIndex++;
+        } else {
+          playIndex = 0;
+        }
+        renderPlay(true);
+      }
+
+      function goPrevStrip() {
+        if (playIndex > 0) {
+          playIndex--;
+          renderPlay(true);
+        }
+      }
+
+      // ===================== EVENT HANDLERS =====================
+      // Home actions
+      document.getElementById('btn-add-song').addEventListener('click', () => {
+        editingSongId = null;
+        modalSongTitle.textContent = 'إضافة أغنية جديدة';
+        inputSongTitle.value = '';
+        inputSongArtist.value = '';
+        openModal('modal-song');
+        setTimeout(() => inputSongTitle.focus(), 120);
+      });
+
+      document.getElementById('btn-edit-song').addEventListener('click', () => {
+        const song = getCurrentSong();
+        if (!song) return;
+        editingSongId = song.id;
+        modalSongTitle.textContent = 'تعديل بيانات الأغنية';
+        inputSongTitle.value = song.title;
+        inputSongArtist.value = song.artist || '';
+        openModal('modal-song');
+        setTimeout(() => inputSongTitle.focus(), 120);
+      });
+
+      formSong.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const title = inputSongTitle.value.trim();
+        const artist = inputSongArtist.value.trim();
+        if (!title) return;
+
+        if (editingSongId) {
+          const song = state.songs.find((s) => s.id === editingSongId);
+          if (song) {
+            song.title = title;
+            song.artist = artist;
+            song.updatedAt = Date.now();
+            saveState();
+            renderSong();
+            showToast('تم تحديث الأغنية');
+          }
+          closeModal('modal-song');
+        } else {
+          const now = Date.now();
+          const newSong = {
+            id: uid('s'),
+            title,
+            artist,
+            createdAt: now,
+            updatedAt: now,
+            strips: []
+          };
+          state.songs.unshift(newSong);
+          saveState();
+          currentSongId = newSong.id;
+          closeModal('modal-song');
+          showView('song');
+          showToast('تمت إضافة الأغنية — ابدأ بإضافة الأشرطة');
+        }
+      });
+
+      // Song view navigation & deletion
+      document.getElementById('btn-back-home').addEventListener('click', () => {
+        currentSongId = null;
+        showView('home');
+      });
+
+      btnStartSong.addEventListener('click', () => {
+        const song = getCurrentSong();
+        if (!song || song.strips.length === 0) return;
+        playIndex = 0;
+        showView('play');
+      });
+
+      document.getElementById('btn-delete-song-dock').addEventListener('click', () => {
+        const song = getCurrentSong();
+        if (!song) return;
+        askConfirm(
+          'حذف الأغنية',
+          `متأكد تبي تحذف «${song.title}» وكل أشرطتها؟ ما تقدر تتراجع بعد الحذف.`,
+          () => {
+            state.songs = state.songs.filter((s) => s.id !== song.id);
+            saveState();
+            currentSongId = null;
+            showView('home');
+            showToast('تم حذف الأغنية');
+          }
+        );
+      });
+
+      // Strip modal helpers
+      function openAddStripModal() {
+        editingStripId = null;
+        modalStripTitle.textContent = 'إضافة شريط جديد';
+        inputStripText.value = '';
+        inputStripLabel.value = '';
+        updateStripLineCounter();
+        btnSaveStripNext.classList.remove('hidden');
+        btnDeleteStrip.classList.add('hidden');
+        openModal('modal-strip');
+        setTimeout(() => inputStripText.focus(), 120);
+      }
+
+      function openEditStripModal(strip) {
+        editingStripId = strip.id;
+        modalStripTitle.textContent = 'تعديل الشريط';
+        inputStripText.value = strip.text;
+        inputStripLabel.value = strip.label || '';
+        updateStripLineCounter();
+        btnSaveStripNext.classList.add('hidden');
+        btnDeleteStrip.classList.remove('hidden');
+        openModal('modal-strip');
+      }
+
+      function updateStripLineCounter() {
+        stripLineCounter.textContent = formatLinesCount(inputStripText.value);
+      }
+
+      document.getElementById('btn-add-strip').addEventListener('click', openAddStripModal);
+      inputStripText.addEventListener('input', updateStripLineCounter);
+
+      document.querySelectorAll('[data-label-chip]').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          inputStripLabel.value = chip.dataset.labelChip;
+        });
+      });
+
+      function saveStrip(keepOpenForNext) {
+        const song = getCurrentSong();
+        if (!song) return false;
+        const text = inputStripText.value.replace(/\r\n/g, '\n').trim();
+        const label = inputStripLabel.value.trim();
+
+        if (!text) {
+          inputStripText.focus();
+          showToast('اكتب كلمات الشريط أولاً');
+          return false;
+        }
+
+        if (editingStripId) {
+          const strip = song.strips.find((st) => st.id === editingStripId);
+          if (strip) {
+            strip.text = text;
+            strip.label = label;
+          }
+          song.updatedAt = Date.now();
+          saveState();
+          renderSong();
+          closeModal('modal-strip');
+          showToast('تم تعديل الشريط');
+        } else {
+          song.strips.push({
+            id: uid('st'),
+            label,
+            text
+          });
+          song.updatedAt = Date.now();
+          saveState();
+          renderSong();
+
+          if (keepOpenForNext) {
+            inputStripText.value = '';
+            inputStripLabel.value = '';
+            updateStripLineCounter();
+            inputStripText.focus();
+            showToast(`تم حفظ الشريط رقم ${song.strips.length}`);
+          } else {
+            closeModal('modal-strip');
+            showToast('تمت إضافة الشريط');
+          }
+        }
+        return true;
+      }
+
+      formStrip.addEventListener('submit', (e) => {
+        e.preventDefault();
+        saveStrip(false);
+      });
+
+      btnSaveStripNext.addEventListener('click', () => {
+        saveStrip(true);
+      });
+
+      btnDeleteStrip.addEventListener('click', () => {
+        const song = getCurrentSong();
+        if (!song || !editingStripId) return;
+        const stripIdToDelete = editingStripId;
+        closeModal('modal-strip');
+        askConfirm('حذف الشريط', 'متأكد تبي تحذف هذا الشريط من الأغنية؟', () => {
+          song.strips = song.strips.filter((st) => st.id !== stripIdToDelete);
+          song.updatedAt = Date.now();
+          saveState();
+          renderSong();
+          showToast('تم حذف الشريط');
+        });
+      });
+
+      // Play view controls
+      document.getElementById('btn-exit-play').addEventListener('click', () => showView('song'));
+      document.getElementById('btn-restart-play').addEventListener('click', () => {
+        playIndex = 0;
+        renderPlay(true);
+        showToast('بدأت من الشريط الأول');
+      });
+
+      btnNextStrip.addEventListener('click', goNextStrip);
+      btnPrevStrip.addEventListener('click', goPrevStrip);
+
+      // Tap anywhere on lyrics stage to advance (easy while singing!)
+      let touchStartX = 0;
+      let touchStartY = 0;
+      let lastTouchHandledAt = 0;
+      playStage.addEventListener('touchstart', (e) => {
+        if (e.touches.length === 1) {
+          touchStartX = e.touches[0].clientX;
+          touchStartY = e.touches[0].clientY;
+        }
+      }, { passive: true });
+
+      playStage.addEventListener('touchend', (e) => {
+        if (e.changedTouches.length !== 1) return;
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        const dy = e.changedTouches[0].clientY - touchStartY;
+        // Swipe gesture (RTL friendly: swipe right for next, left for previous)
+        if (Math.abs(dx) > 55 && Math.abs(dy) < 55) {
+          lastTouchHandledAt = Date.now();
+          if (dx > 0) {
+            goNextStrip();
+          } else {
+            goPrevStrip();
+          }
+          e.preventDefault();
+        } else if (Math.abs(dy) > 14) {
+          lastTouchHandledAt = Date.now();
+        }
+      });
+
+      playStage.addEventListener('click', () => {
+        if (Date.now() - lastTouchHandledAt < 350) return;
+        goNextStrip();
+      });
+
+      // Font size controls
+      document.getElementById('btn-font-up').addEventListener('click', () => {
+        state.settings.fontSize = clamp(state.settings.fontSize + 4, 18, 52);
+        saveState();
+        currentLyrics.style.fontSize = state.settings.fontSize + 'px';
+      });
+
+      document.getElementById('btn-font-down').addEventListener('click', () => {
+        state.settings.fontSize = clamp(state.settings.fontSize - 4, 18, 52);
+        saveState();
+        currentLyrics.style.fontSize = state.settings.fontSize + 'px';
+      });
+
+      btnTogglePreview.addEventListener('click', () => {
+        state.settings.showNextPreview = !state.settings.showNextPreview;
+        saveState();
+        renderPlay(false);
+      });
+
+      // Keyboard shortcuts (for testing or iPad keyboard)
+      document.addEventListener('keydown', (e) => {
+        if (viewPlay.classList.contains('hidden')) return;
+        if (e.key === ' ' || e.key === 'Enter' || e.key === 'ArrowLeft' || e.key === 'ArrowDown') {
+          e.preventDefault();
+          goNextStrip();
+        } else if (e.key === 'ArrowRight' || e.key === 'ArrowUp') {
+          e.preventDefault();
+          goPrevStrip();
+        } else if (e.key === 'Escape') {
+          showView('song');
+        }
+      });
+
+      // ===================== EXPORT / IMPORT (.txt & .json) =====================
+      const STRIP_DIVIDER = '────────────────────';
+      const SONG_DIVIDER = '════════════════════';
+      const STRIP_DIVIDER_RE = /^[─\-_=]{5,}$/;
+      const SONG_DIVIDER_RE = /^═{5,}$/;
+      const STRIP_HEADER_RE = /^\[(\d+)\](?:\s+(.*))?$/;
+
+      function sanitizeFilename(name) {
+        return (name || 'song')
+          .trim()
+          .replace(/[\\/:*?"<>|]+/g, '')
+          .replace(/\s+/g, '_')
+          .slice(0, 60) || 'song';
+      }
+
+      function serializeSongToTxt(song) {
+        const lines = [];
+        lines.push(`الأغنية: ${(song.title || '').trim()}`);
+        if (song.artist && song.artist.trim()) {
+          lines.push(`ملاحظة: ${song.artist.trim()}`);
+        }
+        song.strips.forEach((strip, idx) => {
+          lines.push('');
+          lines.push(STRIP_DIVIDER);
+          const label = (strip.label || '').trim();
+          lines.push(label ? `[${idx + 1}] ${label}` : `[${idx + 1}]`);
+          lines.push(String(strip.text || '').replace(/\r\n/g, '\n'));
+        });
+        return lines.join('\n') + '\n';
+      }
+
+      function serializeAllSongsToTxt(songs) {
+        return songs.map((s) => serializeSongToTxt(s).trimEnd()).join(`\n\n${SONG_DIVIDER}\n\n`) + '\n';
+      }
+
+      function trimBlankEdges(arr) {
+        let start = 0;
+        let end = arr.length;
+        while (start < end && arr[start].trim() === '') start++;
+        while (end > start && arr[end - 1].trim() === '') end--;
+        return arr.slice(start, end);
+      }
+
+      function parseSingleSongTxt(rawBlock, fallbackTitle) {
+        const normalized = String(rawBlock || '').replace(/^\uFEFF/, '').replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+        const allLines = normalized.split('\n');
+
+        let title = '';
+        let artist = '';
+        let bodyStart = 0;
+
+        for (let i = 0; i < allLines.length; i++) {
+          const line = allLines[i].trim();
+          if (line === '') {
+            continue;
+          }
+          if (!title && /^(?:الأغنية|الاغنية|عنوان|العنوان)\s*:\s*/.test(line)) {
+            title = line.replace(/^(?:الأغنية|الاغنية|عنوان|العنوان)\s*:\s*/, '').trim();
+            bodyStart = i + 1;
+            continue;
+          }
+          if (!artist && /^(?:ملاحظة|المغني|الفنان|ملاحظه)\s*:\s*/.test(line)) {
+            artist = line.replace(/^(?:ملاحظة|المغني|الفنان|ملاحظه)\s*:\s*/, '').trim();
+            bodyStart = i + 1;
+            continue;
+          }
+          bodyStart = i;
+          break;
+        }
+
+        const bodyLines = allLines.slice(bodyStart);
+        let strips = [];
+
+        // Pass 1 (lossless exact format): divider line immediately followed by [n] optional label
+        const exactStarts = [];
+        for (let i = 0; i < bodyLines.length - 1; i++) {
+          if (STRIP_DIVIDER_RE.test(bodyLines[i].trim())) {
+            const match = bodyLines[i + 1].trim().match(STRIP_HEADER_RE);
+            if (match) {
+              exactStarts.push({ dividerIdx: i, headerIdx: i + 1, label: (match[2] || '').trim() });
+            }
+          }
+        }
+
+        if (exactStarts.length > 0) {
+          for (let k = 0; k < exactStarts.length; k++) {
+            const cur = exactStarts[k];
+            const nextDividerIdx = k + 1 < exactStarts.length ? exactStarts[k + 1].dividerIdx : bodyLines.length;
+            const textLines = bodyLines.slice(cur.headerIdx + 1, nextDividerIdx);
+            const text = trimBlankEdges(textLines).join('\n');
+            if (text || cur.label) {
+              strips.push({ id: uid('st'), label: cur.label, text });
+            }
+          }
+        } else {
+          // Pass 2 (forgiving): [n] optional label preceded by start of body or a blank line
+          const looseStarts = [];
+          for (let i = 0; i < bodyLines.length; i++) {
+            const prevBlank = i === 0 || bodyLines[i - 1].trim() === '';
+            if (prevBlank) {
+              const match = bodyLines[i].trim().match(STRIP_HEADER_RE);
+              if (match) {
+                looseStarts.push({ headerIdx: i, label: (match[2] || '').trim() });
+              }
+            }
+          }
+
+          if (looseStarts.length > 0) {
+            for (let k = 0; k < looseStarts.length; k++) {
+              const cur = looseStarts[k];
+              const nextHeaderIdx = k + 1 < looseStarts.length ? looseStarts[k + 1].headerIdx : bodyLines.length;
+              const textLines = bodyLines.slice(cur.headerIdx + 1, nextHeaderIdx);
+              const text = trimBlankEdges(textLines).join('\n');
+              if (text || cur.label) {
+                strips.push({ id: uid('st'), label: cur.label, text });
+              }
+            }
+          } else {
+            // Pass 3 (plain text fallback): paragraphs separated by blank lines become strips
+            const paragraphs = trimBlankEdges(bodyLines).join('\n').split(/\n\s*\n+/);
+            strips = paragraphs
+              .map((p) => p.trim())
+              .filter(Boolean)
+              .map((text) => ({ id: uid('st'), label: '', text }));
+          }
+        }
+
+        const finalTitle = title || (fallbackTitle || '').trim();
+        if (!finalTitle && strips.length === 0) return null;
+
+        const now = Date.now();
+        return {
+          id: uid('s'),
+          title: finalTitle || 'أغنية مستوردة',
+          artist,
+          createdAt: now,
+          updatedAt: now,
+          strips
+        };
+      }
+
+      function parseTxtToSongs(rawText, filename) {
+        const cleaned = String(rawText || '').replace(/^\uFEFF/, '').replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+        const fallbackTitle = (filename || '').replace(/\.txt$/i, '').replace(/[_]+/g, ' ').trim();
+        const lines = cleaned.split('\n');
+        const blocks = [];
+        let current = [];
+
+        for (let i = 0; i < lines.length; i++) {
+          if (SONG_DIVIDER_RE.test(lines[i].trim())) {
+            if (current.some((l) => l.trim() !== '')) {
+              blocks.push(current.join('\n'));
+            }
+            current = [];
+          } else {
+            current.push(lines[i]);
+          }
+        }
+        if (current.some((l) => l.trim() !== '')) {
+          blocks.push(current.join('\n'));
+        }
+
+        return blocks
+          .map((block, idx) => parseSingleSongTxt(block, blocks.length === 1 ? fallbackTitle : `${fallbackTitle} ${idx + 1}`.trim()))
+          .filter(Boolean);
+      }
+
+      function downloadFile(content, filename, mimeType) {
+        const blob = new Blob([content], { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1200);
+      }
+
+      function getCurrentExportInfo() {
+        const song = state.songs.find((s) => s.id === exportSongId) || null;
+        if (!song) return null;
+        const text = serializeSongToTxt(song);
+        const filename = sanitizeFilename(song.title) + '.txt';
+        return { song, text, filename };
+      }
+
+      function canShareTextFile(filename, text) {
+        try {
+          if (!navigator.share || !navigator.canShare || typeof File === 'undefined') return false;
+          const file = new File(['\uFEFF' + text], filename, { type: 'text/plain;charset=utf-8' });
+          return navigator.canShare({ files: [file] });
+        } catch (err) {
+          return false;
+        }
+      }
+
+      function openExportSongModal(songId) {
+        exportSongId = songId;
+        const info = getCurrentExportInfo();
+        if (!info) return;
+        modalExportTitle.textContent = `تصدير: ${info.song.title}`;
+        exportPreview.textContent = info.text;
+        btnExportSongShare.classList.toggle('hidden', !canShareTextFile(info.filename, info.text));
+        openModal('modal-export');
+      }
+
+      function renderBackupExportList() {
+        backupSongsExportList.innerHTML = '';
+        if (state.songs.length === 0) {
+          const empty = document.createElement('p');
+          empty.style.cssText = 'text-align:center; padding:10px 4px; color:var(--text-dim); font-size:13px;';
+          empty.textContent = 'لا توجد أغاني حالياً لتصديرها';
+          backupSongsExportList.appendChild(empty);
+          return;
+        }
+
+        state.songs.forEach((song) => {
+          const row = document.createElement('div');
+          row.className = 'export-song-row';
+
+          const info = document.createElement('div');
+          info.className = 'export-song-row-info';
+
+          const title = document.createElement('div');
+          title.className = 'export-song-row-title';
+          title.textContent = song.title;
+
+          const meta = document.createElement('div');
+          meta.className = 'export-song-row-meta';
+          meta.textContent = formatStripsCount(song.strips.length);
+
+          info.appendChild(title);
+          info.appendChild(meta);
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'export-song-row-btn';
+          btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path><polyline points="16 6 12 2 8 6"></polyline><line x1="12" y1="2" x2="12" y2="15"></line></svg><span>تصدير</span>';
+          btn.addEventListener('click', () => {
+            closeModal('modal-backup');
+            openExportSongModal(song.id);
+          });
+
+          row.appendChild(info);
+          row.appendChild(btn);
+          backupSongsExportList.appendChild(row);
+        });
+      }
+
+      // Open single-song export modal from inside song editor
+      document.getElementById('btn-export-song-dock').addEventListener('click', () => {
+        if (!currentSongId) return;
+        openExportSongModal(currentSongId);
+      });
+
+      document.getElementById('btn-export-song-download').addEventListener('click', () => {
+        const info = getCurrentExportInfo();
+        if (!info) return;
+        downloadFile('\uFEFF' + info.text, info.filename, 'text/plain;charset=utf-8');
+        showToast('تم تنزيل ملف الأغنية (.txt)');
+      });
+
+      btnExportSongShare.addEventListener('click', async () => {
+        const info = getCurrentExportInfo();
+        if (!info) return;
+        try {
+          const file = new File(['\uFEFF' + info.text], info.filename, { type: 'text/plain;charset=utf-8' });
+          await navigator.share({ files: [file], title: info.song.title });
+        } catch (err) {
+          if (err && err.name !== 'AbortError') {
+            downloadFile('\uFEFF' + info.text, info.filename, 'text/plain;charset=utf-8');
+            showToast('تم تنزيل ملف الأغنية (.txt)');
+          }
+        }
+      });
+
+      document.getElementById('btn-export-song-copy').addEventListener('click', async () => {
+        const info = getCurrentExportInfo();
+        if (!info) return;
+        try {
+          await navigator.clipboard.writeText(info.text);
+          showToast('تم نسخ كلمات الأغنية وتنسيقها');
+        } catch (err) {
+          const range = document.createRange();
+          range.selectNodeContents(exportPreview);
+          const sel = window.getSelection();
+          sel.removeAllRanges();
+          sel.addRange(range);
+          try {
+            document.execCommand('copy');
+            showToast('تم نسخ النص');
+          } catch (_) {
+            showToast('حدد النص يدوياً للنسخ');
+          }
+          sel.removeAllRanges();
+        }
+      });
+
+      // Home dock import & backup modal
+      function triggerImportPicker() {
+        inputImportFile.value = '';
+        inputImportFile.click();
+      }
+
+      document.getElementById('btn-import-song-dock').addEventListener('click', triggerImportPicker);
+      document.getElementById('btn-open-backup').addEventListener('click', () => {
+        renderBackupExportList();
+        openModal('modal-backup');
+      });
+      document.getElementById('btn-import-json').addEventListener('click', triggerImportPicker);
+
+      document.getElementById('btn-export-json').addEventListener('click', () => {
+        const dateStr = new Date().toISOString().slice(0, 10);
+        downloadFile(JSON.stringify(state, null, 2), `song-strips-backup-${dateStr}.json`, 'application/json;charset=utf-8');
+        showToast('تم تجهيز ملف النسخة الاحتياطية');
+      });
+
+      inputImportFile.addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const raw = String(reader.result || '').replace(/^\uFEFF/, '');
+          const isLikelyJson = /\.json$/i.test(file.name) || raw.trim().startsWith('{');
+
+          if (isLikelyJson) {
+            try {
+              const parsed = JSON.parse(raw);
+              if (parsed && Array.isArray(parsed.songs)) {
+                const validSongs = parsed.songs
+                  .filter((s) => s && typeof s.title === 'string' && Array.isArray(s.strips))
+                  .map((s) => ({
+                    id: typeof s.id === 'string' ? s.id : uid('s'),
+                    title: s.title,
+                    artist: typeof s.artist === 'string' ? s.artist : '',
+                    createdAt: s.createdAt || Date.now(),
+                    updatedAt: s.updatedAt || Date.now(),
+                    strips: s.strips
+                      .filter((st) => st && typeof st.text === 'string')
+                      .map((st) => ({
+                        id: typeof st.id === 'string' ? st.id : uid('st'),
+                        label: typeof st.label === 'string' ? st.label : '',
+                        text: st.text
+                      }))
+                  }));
+
+                if (validSongs.length === 0) {
+                  showToast('لا توجد أغاني صالحة داخل الملف');
+                  return;
+                }
+
+                const existingIds = new Set(state.songs.map((s) => s.id));
+                let added = 0;
+                validSongs.forEach((song) => {
+                  if (!existingIds.has(song.id)) {
+                    state.songs.push(song);
+                    added++;
+                  }
+                });
+
+                saveState();
+                closeModal('modal-backup');
+                renderHome();
+                showToast(added > 0 ? `تم استرجاع ${added} أغنية` : 'الأغاني موجودة مسبقاً');
+                return;
+              }
+            } catch (err) {
+              if (/\.json$/i.test(file.name)) {
+                showToast('تعذّر قراءة ملف النسخة الاحتياطية');
+                return;
+              }
+            }
+          }
+
+          // Parse readable .txt song file(s)
+          const importedSongs = parseTxtToSongs(raw, file.name);
+          if (importedSongs.length === 0) {
+            showToast('الملف فارغ أو غير صالح');
+            return;
+          }
+
+          // Add to top of list in original order
+          state.songs.unshift(...importedSongs);
+          saveState();
+          closeModal('modal-backup');
+
+          if (importedSongs.length === 1) {
+            currentSongId = importedSongs[0].id;
+            showView('song');
+            showToast(`تم استيراد «${importedSongs[0].title}» (${formatStripsCount(importedSongs[0].strips.length)})`);
+          } else {
+            renderHome();
+            showToast(`تم استيراد ${importedSongs.length} أغاني بنفس التنسيق`);
+          }
+        };
+        reader.readAsText(file, 'utf-8');
+      });
+
+      // Boot
+      showView('home');
+    })();
+  </script>
+</body>
+</html>
